@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sweet Delights – Cakes</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --brand: #e91e63;
+            --brand-2: #ff6b9d;
+            --ink: #2c2c2c;
+            --muted: #6c757d;
+            --bg: #fff7f9;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+            background: var(--bg);
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #fff;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .06)
+        }
+
+        .navbar-brand {
+            color: var(--brand) !important;
+            font-weight: 800;
+            letter-spacing: .3px
+        }
+
+        .nav-link {
+            font-weight: 600
+        }
+
+        /* HERO */
+        .hero {
+            background: #fff0f4;
+            border-radius: 24px;
+            padding: 48px 32px;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 24px;
+            align-items: center
+        }
+
+        .hero h1 {
+            font-weight: 800;
+            font-size: clamp(28px, 3.4vw, 44px);
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1.05rem
+        }
+
+        .hero .cta {
+            background: linear-gradient(45deg, var(--brand), var(--brand-2));
+            border: none;
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-weight: 700
+        }
+
+        .hero-img {
+            border-radius: 20px;
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            position: sticky;
+            top: 70px;
+            z-index: 10;
+            background: transparent
+        }
+
+        .pill {
+            border-radius: 999px;
+            border: 2px solid var(--brand);
+            color: var(--brand);
+            font-weight: 700
+        }
+
+        .pill.active,
+        .pill:hover {
+            background: var(--brand);
+            color: #fff
+        }
+
+        /* CARDS */
+        .cake-card {
+            background: var(--card);
+            border: none;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+            transition: transform .25s ease, box-shadow .25s ease
+        }
+
+        .cake-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 42px rgba(0, 0, 0, .12)
+        }
+
+        .cake-img-wrap {
+            position: relative;
+            height: 210px;
+            overflow: hidden
+        }
+
+        .cake-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .5s ease
+        }
+
+        .cake-card:hover .cake-img {
+            transform: scale(1.06)
+        }
+
+        .badge-veg,
+        .badge-nonveg {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+            display: grid;
+            place-items: center
+        }
+
+        .badge-veg {
+            background: #22c55e
+        }
+
+        .badge-nonveg {
+            background: #ef4444
+        }
+
+        .badge-veg::after,
+        .badge-nonveg::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%
+        }
+
+        .heart {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .9);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .heart.active {
+            background: var(--brand);
+            color: #fff;
+            transform: scale(1.05)
+        }
+
+        .price {
+            font-weight: 800;
+            color: var(--brand);
+            font-size: 1.15rem
+        }
+
+        /* OFFCANVAS CART */
+        .offcanvas-end {
+            width: min(420px, 100%)
+        }
+
+        .cart-item img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 10px
+        }
+
+        /* QUICK VIEW */
+        .thumb {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent
+        }
+
+        .thumb.active {
+            border-color: var(--brand)
+        }
+
+        /* PRE-ORDER */
+        .builder {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .08)
+        }
+
+        .cake-canvas {
+            position: relative;
+            background: #f7f1f3;
+            border-radius: 16px;
+            min-height: 260px;
+            display: grid;
+            place-items: center
+        }
+
+        .cake-canvas img.base {
+            max-width: 88%;
+            border-radius: 14px
+        }
+
+        /* FOOTER */
+        footer {
+            background: #111;
+            color: #bbb
+        }
+
+        /* UTIL */
+        .hidden {
+            display: none !important
+        }
+    </style>
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="images/cake-logo.png" alt="logo" onerror="this.style.display='none'" height="40" class="me-2">
+                Sweet Delights
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home">🏠 Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#custom">✨ Custom Order</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">📖 About Us</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">📞 Contact</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+                            <input id="searchInput" class="form-control" placeholder="Search cakes..."
+                                oninput="ui.handleSearch(this.value)" />
+                        </div>
+                    </li>
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" href="#" onclick="ui.showWishlist()">
+                            <i class="fas fa-heart"></i>
+                            <span
+                                class="badge bg-danger rounded-pill position-absolute top-0 start-100 translate-middle"
+                                id="wishCount">0</span>
+                        </a>
+
+
+                    </li>
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" data-bs-toggle="offcanvas" href="#cartDrawer">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span
+                                class="badge bg-danger rounded-pill position-absolute top-0 start-100 translate-middle"
+                                id="cartCount">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="modal" data-bs-target="#loginModal"><i
+                                class="fas fa-user"></i> Login</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="container mt-4">
+        <div class="hero">
+            <div>
+                <h1>Delicious Cakes, Freshly Baked & Delivered to Your Doorstep!</h1>
+                <p>Premium ingredients, handcrafted designs, same‑day delivery in select areas.</p>
+                <button class="btn btn-lg text-white cta"
+                    onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Order Now</button>
+            </div>
+            <img class="hero-img" src="images/hero-cake.jpg" alt="Hero Cake" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1606313564200-e75d5e30476f?q=80&w=1200&auto=format&fit=crop'">
+        </div>
+    </section>
+
+    <!-- FILTERS / SORT -->
+    <section class="container filter-bar py-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button class="btn pill active" data-filter="all" onclick="ui.applyFilter('all')">All</button>
+            <button class="btn pill" data-filter="Birthday" onclick="ui.applyFilter('Birthday')">Birthday</button>
+            <button class="btn pill" data-filter="Wedding" onclick="ui.applyFilter('Wedding')">Wedding</button>
+            <button class="btn pill" data-filter="Cupcake" onclick="ui.applyFilter('Cupcake')">Cupcakes</button>
+            <button class="btn pill" data-filter="Chocolate" onclick="ui.applyFilter('Chocolate')">Chocolate</button>
+            <button class="btn pill" data-filter="Eggless" onclick="ui.applyFilter('Eggless')">Eggless</button>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <select id="sortSelect" class="form-select" style="max-width:220px"
+                    onchange="ui.sortChange(this.value)">
+                    <option value="reco">Sort: Recommended</option>
+                    <option value="plh">Price: Low → High</option>
+                    <option value="phl">Price: High → Low</option>
+                    <option value="az">Name: A → Z</option>
+                    <option value="za">Name: Z → A</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHOP GRID -->
+    <section id="shop" class="container my-3">
+        <div id="cakesContainer" class="row g-4"></div>
+    </section>
+
+    <!-- CUSTOM BUILDER / PRE-ORDER -->
+    <section id="custom" class="container my-5">
+        <div class="p-4 builder">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h3 class="mb-3">Pre‑Order & Customize Your Cake</h3>
+                    <form id="builderForm" onsubmit="ui.submitCustom(event)" class="row gy-3">
+                        <div class="col-12">
+                            <label class="form-label">Occasion</label>
+                            <select class="form-select" id="bOccasion">
+                                <option>Birthday</option>
+                                <option>Wedding</option>
+                                <option>Anniversary</option>
+                                <option>Baby Shower</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Base Flavor</label>
+                            <select class="form-select" id="bFlavor" onchange="ui.updateBaseImage()">
+                                <option value="vanilla">Vanilla</option>
+                                <option value="chocolate">Chocolate</option>
+                                <option value="redvelvet">Red Velvet</option>
+                                <option value="blackforest">Black Forest</option>
+                                <option value="pineapple">Pineapple (Eggless)</option>
+                            </select>
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Weight</label>
+                            <select class="form-select" id="bWeight" onchange="ui.builderPrice()">
+                                <option value="0.5">0.5 kg</option>
+                                <option value="1" selected>1 kg</option>
+                                <option value="2">2 kg</option>
+                                <option value="3">3 kg</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Message on Cake</label>
+                            <input class="form-control" id="bMessage" placeholder="Happy Birthday Aashi!" />
+                        </div>
+                        <div class="col-12 d-flex align-items-center gap-3">
+                            <div class="price fs-5">Estimated: $<span id="builderPrice">29.99</span></div>
+                            <button class="btn btn-dark">Place Pre‑Order</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-lg-6">
+                    <div class="cake-canvas p-3">
+                        <img class="base" id="previewBase" src="images/vanilla.png" loading="lazy" alt="Base"
+                            onerror="this.src='https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?q=80&w=1200&auto=format&fit=crop'">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- QUICK VIEW MODAL -->
+    <div class="modal fade" id="quickView" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title" id="qvTitle">Cake</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <img id="qvMain" class="w-100 rounded mb-2" style="height:320px; object-fit:cover" />
+                            <div id="qvThumbs" class="d-flex gap-2"></div>
+                        </div>
+                        <div class="col-lg-6">
+                            <p class="text-muted" id="qvDesc"></p>
+                            <p><strong>Ingredients:</strong> <span id="qvIngr"></span></p>
+                            <div class="mb-2"><strong>Weight:</strong></div>
+                            <div id="qvWeights" class="d-flex gap-2 mb-3"></div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="price">$<span id="qvPrice">0.00</span></div>
+                                <button class="btn btn-primary" id="qvAdd">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART OFFCANVAS -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartDrawer">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title"><i class="fas fa-shopping-cart me-2"></i>Your Cart</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="cartItems" class="flex-grow-1"></div>
+            <div class="border-top pt-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="fw-bold">Total</div>
+                    <div class="price">$<span id="cartTotal">0.00</span></div>
+                </div>
+                <button class="btn btn-dark w-100">Checkout</button>
+            </div>
+        </div>
+    </div>
+    <!-- WISHLIST OFFCANVAS -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="wishlistDrawer">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title"><i class="fas fa-heart me-2"></i>Your Wishlist</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body" id="wishlistItems">
+            <div class="text-muted">Your wishlist is empty</div>
+        </div>
+    </div>
+
+
+    <!-- LOGIN MODAL (placeholder, reuses your previous flow) -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Login</h5><button class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input class="form-control mb-2" placeholder="Email" />
+                    <input class="form-control mb-3" placeholder="Password" type="password" />
+                    <button class="btn btn-primary w-100">Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT / CONTACT (simple anchors) -->
+    <section id="about" class="container my-5">
+        <h3>About Us</h3>
+        <p class="text-muted">We bake fresh daily using premium ingredients. Custom designs, eggless options, and
+            same‑day delivery available.</p>
+    </section>
+    <section id="contact" class="container mb-5">
+        <h3>Contact</h3>
+        <p class="text-muted">Email: hello@sweetdelights.com · Ph: +91‑90000‑00000</p>
+    </section>
+
+    <footer class="mt-5 py-4">
+        <div class="container d-flex justify-content-between flex-wrap gap-3">
+            <div>© <span id="yr"></span> Sweet Delights</div>
+            <div class="d-flex gap-3">
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-facebook"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ---------- DATA ----------
+        const cakes = [
+            { id: 1, name: "Chocolate Paradise", category: "Chocolate", veg: false, description: "Rich chocolate cake with chocolate frosting.", ingredients: "Flour, Cocoa, Sugar, Eggs, Butter, Cream", images: ["images/choclate-cake-1.png", "images/choclate-cake-2.png", "images/choclate-cake-3.png"], prices: { "0.5": 19.99, "1": 29.99, "2": 54.99 } },
+
+            { id: 2, name: "Vanilla Dream", category: "Birthday", veg: true, description: "Classic vanilla sponge with buttercream.", ingredients: "Flour, Sugar, Milk, Butter, Vanilla", images: ["images/vanilla-1.png", "images/vanilla-2.png"], prices: { "0.5": 14.99, "1": 24.99, "2": 44.99 } },
+
+            { id: 3, name: "Red Velvet", category: "Wedding", veg: true, description: "Luxurious red velvet with cream cheese frosting.", ingredients: "Flour, Cocoa, Sugar, Buttermilk, Cream Cheese", images: ["images/red-1.png", "images/red-2.png"], prices: { "0.5": 22.99, "1": 34.99, "2": 64.99 } },
+
+            { id: 4, name: "Strawberry Bliss", category: "Cupcake", veg: true, description: "Fresh strawberry cake with whipped cream.", ingredients: "Flour, Sugar, Strawberries, Cream, Butter", images: ["images/strawberry-1.png", "images/strawberry-2.png"], prices: { "0.5": 18.99, "1": 27.99, "2": 52.99 } },
+
+            { id: 5, name: "Lemon Sunshine", category: "Eggless", veg: true, description: "Zesty lemon cake with lemon glaze.", ingredients: "Flour, Sugar, Lemon Zest, Butter", images: ["images/lemon.png"], prices: { "0.5": 17.99, "1": 26.99, "2": 49.99 } },
+
+            { id: 6, name: "Carrot Delight", category: "Birthday", veg: true, description: "Spiced carrot cake with cream cheese frosting.", ingredients: "Flour, Carrots, Cinnamon, Sugar, Cream Cheese", images: ["images/carrot-1.png", "images/carrot-2.png"], prices: { "0.5": 21.99, "1": 31.99, "2": 59.99 } }
+        ];
+
+        // ---------- STATE ----------
+        let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        let currentFilter = 'all';
+        let searchTerm = '';
+        let sortMode = 'reco';
+
+        // ---------- HELPERS ----------
+        const fmt = n => Number(n).toFixed(2);
+
+        function renderGrid() {
+            const grid = document.getElementById('cakesContainer');
+            grid.innerHTML = '';
+            let data = cakes.filter(c => (currentFilter === 'all' || c.category === currentFilter) && c.name.toLowerCase().includes(searchTerm));
+            // sort
+            if (sortMode === 'plh') data.sort((a, b) => Object.values(a.prices)[1] - Object.values(b.prices)[1]);
+            if (sortMode === 'phl') data.sort((a, b) => Object.values(b.prices)[1] - Object.values(a.prices)[1]);
+            if (sortMode === 'az') data.sort((a, b) => a.name.localeCompare(b.name));
+            if (sortMode === 'za') data.sort((a, b) => b.name.localeCompare(a.name));
+
+            data.forEach(cake => grid.appendChild(createCard(cake)));
+        }
+
+        function createCard(c) {
+            const col = document.createElement('div');
+            col.className = 'col-12 col-sm-6 col-lg-4';
+            const isFav = wishlist.includes(c.id);
+            const price1 = c.prices['1'];
+            col.innerHTML = `
+        <div class="card cake-card h-100">
+          <div class="cake-img-wrap">
+            <img class="cake-img" src="${c.images[0]}" alt="${c.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?q=80&w=1200&auto=format&fit=crop'"/>
+            <div class="${c.veg ? 'badge-veg' : 'badge-nonveg'}" title="${c.veg ? 'Veg' : 'Non‑Veg'}"></div>
+            <div class="heart ${isFav ? 'active' : ''}" onclick="ui.toggleWishlist(${c.id}, this)">
+              <i class="fa${isFav ? 's' : 'r'} fa-heart"></i>
+            </div>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">${c.name}</h5>
+            <div class="text-muted mb-2">${c.description}</div>
+            <div class="price mb-3">$${fmt(price1)}</div>
+            <div class="mt-auto d-grid gap-2">
+              <button class="btn btn-outline-dark" onclick='ui.openQuickView(${c.id})'>Quick View</button>
+              <button class="btn btn-primary" onclick='ui.addToCart(${JSON.stringify({ id: c.id, weight: "1" }).replace(/"/g, "&quot;")})'>Add 1kg to Cart</button>
+            </div>
+          </div>
+        </div>`;
+            return col;
+        }
+
+        function save() { localStorage.setItem('wishlist', JSON.stringify(wishlist)); localStorage.setItem('cart', JSON.stringify(cart)); }
+
+        // ---------- UI ACTIONS ----------
+        const ui = {
+            handleSearch: debounce(v => { searchTerm = v.trim().toLowerCase(); renderGrid(); }, 150),
+            applyFilter: (f) => { currentFilter = f; document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.filter === f)); renderGrid(); },
+            sortChange: (v) => { sortMode = v; renderGrid(); },
+            filterCategory: (el) => { ui.applyFilter(el.dataset.cat); document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }); },
+
+            toggleWishlist: (id, el) => { const i = wishlist.indexOf(id); if (i > -1) wishlist.splice(i, 1); else wishlist.push(id); if (el) { el.classList.toggle('active'); el.innerHTML = `<i class="fa${wishlist.includes(id) ? 's' : 'r'} fa-heart"></i>`; } save(); },
+            toggleWishlist: (id, el) => {
+  const i = wishlist.indexOf(id);
+  if(i > -1) wishlist.splice(i,1);
+  else wishlist.push(id);
+
+  if(el) {
+    el.classList.toggle('active');
+    el.innerHTML = `<i class="fa${wishlist.includes(id)?'s':'r'} fa-heart"></i>`;
+  }
+
+  document.getElementById('wishCount').textContent = wishlist.length;
+  save();
+},
+
+showWishlist: () => {
+  const wrap = document.getElementById('wishlistItems');
+  wrap.innerHTML = '';
+  if(wishlist.length === 0){
+    wrap.innerHTML = '<div class="text-muted">Your wishlist is empty</div>';
+  } else {
+    wishlist.forEach(id => {
+      const c = cakes.find(x => x.id === id);
+      if(!c) return;
+      const row = document.createElement('div');
+      row.className = 'd-flex align-items-center justify-content-between mb-3';
+      row.innerHTML = `
+        <div class="d-flex align-items-center gap-2">
+          <img src="${c.images[0]}" style="width:60px;height:60px;object-fit:cover;border-radius:10px"/>
+          <div>
+            <div class="fw-bold">${c.name}</div>
+            <small class="text-muted">${c.category}</small>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick='ui.addToCart(${c.id},1)'>Add</button>
+      `;
+      wrap.appendChild(row);
+    });
+  }
+
+  // update badge count
+  document.getElementById('wishCount').textContent = wishlist.length;
+
+  // open drawer
+  const off = bootstrap.Offcanvas.getOrCreateInstance('#wishlistDrawer');
+  off.show();
+},
+
+
+            openQuickView: (id) => {
+                const c = cakes.find(x => x.id === id);
+                document.getElementById('qvTitle').textContent = c.name;
+                document.getElementById('qvDesc').textContent = c.description;
+                document.getElementById('qvIngr').textContent = c.ingredients;
+                // images
+                const main = document.getElementById('qvMain');
+                main.src = c.images[0];
+                const thumbs = document.getElementById('qvThumbs');
+                thumbs.innerHTML = '';
+                c.images.forEach((src, idx) => {
+                    const im = document.createElement('img'); im.src = src; im.className = 'thumb' + (idx === 0 ? ' active' : ''); im.loading = 'lazy'; im.onclick = () => { document.querySelectorAll('#qvThumbs .thumb').forEach(t => t.classList.remove('active')); im.classList.add('active'); main.src = src; }; thumbs.appendChild(im);
+                });
+                // weights
+                const wrap = document.getElementById('qvWeights'); wrap.innerHTML = '';
+                Object.keys(c.prices).forEach(w => {
+                    const btn = document.createElement('button'); btn.className = 'btn btn-outline-secondary btn-sm'; btn.textContent = w + " kg"; btn.onclick = () => { document.querySelectorAll('#qvWeights button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.getElementById('qvPrice').textContent = fmt(c.prices[w]); qvAdd.dataset.id = id; qvAdd.dataset.weight = w; }; wrap.appendChild(btn);
+                });
+                // default select 1kg
+                document.getElementById('qvPrice').textContent = fmt(c.prices['1']);
+                const qvAdd = document.getElementById('qvAdd');
+                qvAdd.dataset.id = id; qvAdd.dataset.weight = '1';
+                qvAdd.onclick = () => ui.addToCart({ id: Number(qvAdd.dataset.id), weight: qvAdd.dataset.weight });
+                new bootstrap.Modal('#quickView').show();
+            },
+
+            addToCart: (item) => { // item: {id, weight}
+                const c = cakes.find(x => x.id === Number(item.id));
+                const key = `${item.id}-${item.weight}`;
+                const found = cart.find(x => x.key === key);
+                if (found) found.qty += 1; else cart.push({ key, id: c.id, name: c.name, weight: item.weight, price: c.prices[item.weight], img: c.images[0], qty: 1 });
+                save(); ui.renderCart();
+                // open drawer
+                const off = bootstrap.Offcanvas.getOrCreateInstance('#cartDrawer'); off.show();
+            },
+
+            renderCart: () => {
+                const items = document.getElementById('cartItems'); items.innerHTML = '';
+                if (cart.length === 0) { items.innerHTML = '<div class="text-center text-muted">Your cart is empty</div>'; document.getElementById('cartCount').textContent = '0'; document.getElementById('cartTotal').textContent = '0.00'; return; }
+                let total = 0, count = 0;
+                cart.forEach(ci => {
+                    total += ci.price * ci.qty; count += ci.qty;
+                    const row = document.createElement('div'); row.className = 'cart-item d-flex align-items-center justify-content-between mb-3';
+                    row.innerHTML = `
+            <div class="d-flex align-items-center gap-2">
+              <img src="${ci.img}" alt="${ci.name}"/>
+              <div>
+                <div class="fw-bold">${ci.name} · ${ci.weight}kg</div>
+                <small class="text-muted">$${fmt(ci.price)} × ${ci.qty}</small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn btn-sm btn-outline-secondary" onclick='ui.qty("-","${ci.key}")'>-</button>
+              <span>${ci.qty}</span>
+              <button class="btn btn-sm btn-outline-secondary" onclick='ui.qty("+","${ci.key}")'>+</button>
+              <button class="btn btn-sm btn-outline-danger" onclick='ui.removeItem("${ci.key}")'><i class="fas fa-trash"></i></button>
+            </div>`;
+                    items.appendChild(row);
+                });
+                document.getElementById('cartCount').textContent = count;
+                document.getElementById('cartTotal').textContent = fmt(total);
+            },
+
+            qty: (op, key) => { const it = cart.find(x => x.key === key); if (!it) return; if (op === '+') it.qty++; else it.qty = Math.max(1, it.qty - 1); save(); ui.renderCart(); },
+            removeItem: (key) => { cart = cart.filter(x => x.key !== key); save(); ui.renderCart(); },
+
+            // PRE‑ORDER BUILDER
+            builderPrice: () => { const w = Number(document.getElementById('bWeight').value); const base = 26.99; const price = base * (w / 1); document.getElementById('builderPrice').textContent = fmt(price); },
+            previewOverlay: (e) => { const file = e.target.files[0]; if (!file) return; const img = document.getElementById('previewOverlay'); img.classList.remove('hidden'); img.src = URL.createObjectURL(file); img.onload = () => URL.revokeObjectURL(img.src); },
+            submitCustom: (e) => { e.preventDefault(); alert('Pre‑order placed! We\'ll contact you shortly.'); e.target.reset(); document.getElementById('previewOverlay').classList.add('hidden'); ui.builderPrice(); },
+        }
+
+
+        // debounce
+        function debounce(fn, wait) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn.apply(this, a), wait); } }
+
+        // INIT
+        document.getElementById('yr').textContent = new Date().getFullYear();
+        ui.renderCart();
+        ui.applyFilter('all');
+        renderGrid();
+    </script>
+</body>
+
+</html>
